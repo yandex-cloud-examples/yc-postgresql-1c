@@ -6,8 +6,8 @@
 # Set the configuration of the Managed Service for PostgreSQL 1C cluster:
 locals {
   zone_a_v4_cidr_blocks = "10.1.0.0/16" # Set the CIDR block for subnet in the ru-central1-a availability zone.
-  zone_b_v4_cidr_blocks = "10.2.0.0/16" # Set the CIDR block for subnet in the ru-central1-b availability zone.
-  zone_d_v4_cidr_blocks = "10.3.0.0/16" # Set the CIDR block for subnet in the ru-central1-d availability zone.
+  zone_b_v4_cidr_blocks = "10.2.0.0/16" # Set the CIDR block for subnet in the ru-central1-d availability zone.
+  zone_d_v4_cidr_blocks = "10.3.0.0/16" # Set the CIDR block for subnet in the ru-central1-f availability zone.
   cluster_name          = ""            # Set a PostgreSQL 1C cluster name.
   pg_version            = ""            # Set a PostgreSQL 1C version.
   db_name               = ""            # Set a database name.
@@ -28,20 +28,20 @@ resource "yandex_vpc_subnet" "subnet-a" {
   v4_cidr_blocks = [local.zone_a_v4_cidr_blocks]
 }
 
-resource "yandex_vpc_subnet" "subnet-b" {
-  description    = "Subnet in the ru-central1-b availability zone"
-  name           = "postgresql-subnet-b"
-  zone           = "ru-central1-b"
-  network_id     = yandex_vpc_network.postgresql-1c-network.id
-  v4_cidr_blocks = [local.zone_b_v4_cidr_blocks]
-}
-
 resource "yandex_vpc_subnet" "subnet-d" {
   description    = "Subnet in the ru-central1-d availability zone"
   name           = "postgresql-subnet-d"
   zone           = "ru-central1-d"
   network_id     = yandex_vpc_network.postgresql-1c-network.id
   v4_cidr_blocks = [local.zone_d_v4_cidr_blocks]
+}
+
+resource "yandex_vpc_subnet" "subnet-f" {
+  description    = "Subnet in the ru-central1-f availability zone"
+  name           = "postgresql-subnet-f"
+  zone           = "ru-central1-f"
+  network_id     = yandex_vpc_network.postgresql-1c-network.id
+  v4_cidr_blocks = [local.zone_f_v4_cidr_blocks]
 }
 
 resource "yandex_vpc_security_group" "postgresql-security-group" {
@@ -78,14 +78,14 @@ resource "yandex_mdb_postgresql_cluster" "postgresql-1c" {
   }
 
   host {
-    zone             = "ru-central1-b"
-    subnet_id        = yandex_vpc_subnet.subnet-b.id
+    zone             = "ru-central1-d"
+    subnet_id        = yandex_vpc_subnet.subnet-d.id
     assign_public_ip = true # Required for connection from the Internet.
   }
 
   host {
-    zone             = "ru-central1-d"
-    subnet_id        = yandex_vpc_subnet.subnet-d.id
+    zone             = "ru-central1-f"
+    subnet_id        = yandex_vpc_subnet.subnet-f.id
     assign_public_ip = true # Required for connection from the Internet.
   }
 }
